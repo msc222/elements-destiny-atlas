@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Elements Destiny 地图册</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <aside id="sidebar">
+      <div class="brand">
+        <h1>Elements Destiny</h1>
+        <span>地图册</span>
+        <span id="appCredit" class="credit"></span>
+      </div>
+      <div class="search-box">
+        <input id="searchInput" type="search" placeholder="搜索地名：中文 / 德文 / 文件名" autocomplete="off" spellcheck="false">
+      </div>
+      <nav id="mapList" aria-label="地图列表"></nav>
+      <button id="sidebarHandle" title="收起地图列表" aria-label="收起地图列表"></button>
+    </aside>
+    <main id="stage">
+      <header id="mapHeader">
+        <div class="title">
+          <h2 id="mapTitle">加载中…</h2>
+          <div id="mapSubtitle"></div>
+        </div>
+        <div class="nav">
+          <button id="sidebarBtn" class="icon" title="显示/隐藏列表" aria-label="显示或隐藏列表">☰</button>
+          <button id="prevBtn" title="上一张（←）">← 上一张</button>
+          <button id="nextBtn" title="下一张（→）">下一张 →</button>
+          <button id="fitBtn" title="适应窗口（F）">适应窗口</button>
+          <button id="fullBtn" title="原始大小（1）">原始大小</button>
+        </div>
+      </header>
+      <section id="linksBar">
+        <div class="linkGroup"><span class="label">可通往</span><div id="linksOut" class="chips"></div></div>
+        <div class="linkGroup"><span class="label">来自</span><div id="linksIn" class="chips"></div></div>
+      </section>
+      <div id="canvasWrap">
+        <canvas id="mapCanvas"></canvas>
+        <div id="tooltip" hidden></div>
+        <div id="loading" hidden>加载地图数据中…</div>
+      </div>
+      <footer id="statusBar">
+        <span id="posInfo">—</span>
+        <span id="sizeInfo"></span>
+        <span id="zoomInfo"></span>
+        <span id="versionInfo"></span>
+        <span class="hint">滚轮缩放 · 拖动平移 · 点击传送点跳转</span>
+      </footer>
+      <div id="layerPanel">
+        <div class="layerTitle">图层</div>
+        <label><input type="checkbox" data-layer="propsMap" checked><span>物件（树木、桥、家具等）</span></label>
+        <label><input type="checkbox" data-layer="chests" checked><span>宝箱</span></label>
+        <label><input type="checkbox" data-layer="saves" checked><span>存档点 / 快速旅行点</span></label>
+        <label><input type="checkbox" data-layer="npc"><span>NPC</span></label>
+        <label><input type="checkbox" data-layer="npcPassive"><span>不交互的 NPC</span></label>
+        <label><input type="checkbox" data-layer="enemies"><span>敌人</span></label>
+        <label><input type="checkbox" data-layer="overlay"><span>氛围特效（雾、光影覆盖）</span></label>
+        <label><input type="checkbox" data-layer="blockers" checked><span>不可通行的格子</span></label>
+        <label><input type="checkbox" data-layer="teleports" checked><span>传送点</span></label>
+        <label><input type="checkbox" data-layer="storyTeleports"><span>剧情传送</span></label>
+        <label><input type="checkbox" data-layer="ceiling"><span>天花板 / 上层墙体</span></label>
+        <label><input type="checkbox" data-layer="propsOther"><span>采集点与剧情物件</span></label>
+        <label><input type="checkbox" data-layer="hidden"><span>游戏里隐藏的图层</span></label>
+        <label><input type="checkbox" data-layer="collisionTiles"><span>碰撞层的贴图</span></label>
+        <label><input type="checkbox" data-layer="grid"><span>网格线</span></label>
+      </div>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
