@@ -9,7 +9,7 @@
   const VIEW_STORAGE_KEY = 'ed-atlas-views-v1';
   const SIDEBAR_STORAGE_KEY = 'ed-atlas-sidebar-hidden';
   // 版本与作者：页面标题、侧栏、状态栏都从这里取，更新版本只改这一处
-  const APP_VERSION = '1.00';
+  const APP_VERSION = '1.01';
   const APP_AUTHOR = 'msc2';
   const DEFAULT_LAYERS = {
     propsMap: true,
