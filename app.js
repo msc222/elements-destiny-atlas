@@ -9,7 +9,7 @@
   const VIEW_STORAGE_KEY = 'ed-atlas-views-v1';
   const SIDEBAR_STORAGE_KEY = 'ed-atlas-sidebar-hidden';
   // 版本与作者：页面标题、侧栏、状态栏都从这里取，更新版本只改这一处
-  const APP_VERSION = '1.01';
+  const APP_VERSION = '1.02';
   const APP_AUTHOR = 'msc2';
   const DEFAULT_LAYERS = {
     propsMap: true,
@@ -30,11 +30,11 @@
   };
 
   // 通道：贴图按通道分别预渲染成分块缓存，图层开关只需决定画哪些通道
-  const CHANNEL = { map: 0, overlay: 1, ceiling: 2, hidden: 3, collision: 4, propsOther: 5, blockers: 6, propsMap: 7, propsNpc: 8, propsChest: 9, propsSave: 10, propsEnemy: 11, propsOverlay: 12, propsNpcPassive: 13 };
-  const CHANNEL_COUNT = 14;
-  const CHANNEL_ORDER = [CHANNEL.map, CHANNEL.propsMap, CHANNEL.propsOther, CHANNEL.propsNpc, CHANNEL.propsNpcPassive, CHANNEL.propsEnemy, CHANNEL.propsChest, CHANNEL.propsSave, CHANNEL.overlay, CHANNEL.propsOverlay, CHANNEL.ceiling, CHANNEL.hidden, CHANNEL.collision, CHANNEL.blockers];
-  // 物件类别编号（提取器输出）-> 通道：0 地图装饰、1 其它、2 NPC、3 宝箱、4 存档点、5 敌人、6 氛围覆盖图、7 不交互的 NPC
-  const PROP_CHANNEL = [CHANNEL.propsMap, CHANNEL.propsOther, CHANNEL.propsNpc, CHANNEL.propsChest, CHANNEL.propsSave, CHANNEL.propsEnemy, CHANNEL.propsOverlay, CHANNEL.propsNpcPassive];
+  const CHANNEL = { map: 0, overlay: 1, ceiling: 2, hidden: 3, collision: 4, propsOther: 5, blockers: 6, propsMap: 7, propsNpc: 8, propsChest: 9, propsSave: 10, propsEnemy: 11, propsOverlay: 12, propsNpcPassive: 13, propsBack: 14 };
+  const CHANNEL_COUNT = 15;
+  const CHANNEL_ORDER = [CHANNEL.propsBack, CHANNEL.map, CHANNEL.propsMap, CHANNEL.propsOther, CHANNEL.propsNpc, CHANNEL.propsNpcPassive, CHANNEL.propsEnemy, CHANNEL.propsChest, CHANNEL.propsSave, CHANNEL.overlay, CHANNEL.propsOverlay, CHANNEL.ceiling, CHANNEL.hidden, CHANNEL.collision, CHANNEL.blockers];
+  // 物件类别编号（提取器输出）-> 通道：0 地图装饰、1 其它、2 NPC、3 宝箱、4 存档点、5 敌人、6 氛围覆盖图、7 不交互的 NPC、8 画在地面之下的背景大图
+  const PROP_CHANNEL = [CHANNEL.propsMap, CHANNEL.propsOther, CHANNEL.propsNpc, CHANNEL.propsChest, CHANNEL.propsSave, CHANNEL.propsEnemy, CHANNEL.propsOverlay, CHANNEL.propsNpcPassive, CHANNEL.propsBack];
   const CHANNEL_LAYER = {};
   CHANNEL_LAYER[CHANNEL.overlay] = 'overlay';
   CHANNEL_LAYER[CHANNEL.ceiling] = 'ceiling';
@@ -49,6 +49,7 @@
   CHANNEL_LAYER[CHANNEL.propsSave] = 'saves';
   CHANNEL_LAYER[CHANNEL.propsEnemy] = 'enemies';
   CHANNEL_LAYER[CHANNEL.propsOverlay] = 'overlay';
+  CHANNEL_LAYER[CHANNEL.propsBack] = 'propsMap';
 
   // 兴趣点样式与所属图层
   const POI_STYLE = {
