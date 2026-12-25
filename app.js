@@ -9,7 +9,7 @@
   const VIEW_STORAGE_KEY = 'ed-atlas-views-v1';
   const SIDEBAR_STORAGE_KEY = 'ed-atlas-sidebar-hidden';
   // 版本与作者：页面标题、侧栏、状态栏都从这里取，更新版本只改这一处
-  const APP_VERSION = '1.02';
+  const APP_VERSION = '1.05';
   const APP_AUTHOR = 'msc2';
   const DEFAULT_LAYERS = {
     propsMap: true,
@@ -1045,6 +1045,17 @@
       const p = localPoint(e);
       const hit = hitMarker(p[0], p[1]);
       if (!hit || !hit.to) {
+        return;
+      }
+      // 地图内传送（如无尽深渊·第2段的洞穴）：不重载地图，直接把视野移到落点。
+      // 走 showMap 的话 rememberView 总会先存下当前视口，落点居中会被"恢复视口"抢掉，看起来就像点了没反应
+      if (hit.to === state.currentId && typeof hit.tx === 'number') {
+        const map = state.map;
+        const px = (hit.tx - map.x0) * CELL;
+        const py = (map.y1 - hit.ty) * CELL;
+        centerOn(px, py, Math.min(8, Math.max(state.view.scale, 0.8)));
+        state.landing = { x: px, y: py, until: performance.now() + 2600 };
+        requestRender();
         return;
       }
       showMap(hit.to, { tx: hit.tx, ty: hit.ty });
