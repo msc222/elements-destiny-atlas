@@ -1,0 +1,4 @@
+# 提取器缓存与临时产物
+tools/.cache/
+tools/__pycache__/
+*.pyc
