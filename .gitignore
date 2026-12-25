@@ -2,3 +2,7 @@
 tools/.cache/
 tools/__pycache__/
 *.pyc
+
+# 发布包与个人待办不入库（发布包每次全量重生成，体积大）
+*.zip
+todo.txt
