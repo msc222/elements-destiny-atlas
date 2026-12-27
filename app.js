@@ -9,7 +9,7 @@
   const VIEW_STORAGE_KEY = 'ed-atlas-views-v1';
   const SIDEBAR_STORAGE_KEY = 'ed-atlas-sidebar-hidden';
   // 版本与作者：页面标题、侧栏、状态栏都从这里取，更新版本只改这一处
-  const APP_VERSION = '1.06';
+  const APP_VERSION = '1.07';
   const APP_AUTHOR = 'msc2';
   const DEFAULT_LAYERS = {
     propsMap: true,
@@ -944,6 +944,15 @@
 
   // ---------- 视图 ----------
 
+  // 原始大小：缩放到 100% 并居中（"原始大小"按钮与快捷键 1 共用）
+  function showActualSize() {
+    if (!state.map) {
+      return;
+    }
+    centerOn(state.map.w / 2, state.map.h / 2, 1);
+    requestRender();
+  }
+
   function fitView() {
     const map = state.map;
     const w = wrap.clientWidth;
@@ -1451,13 +1460,7 @@
         requestRender();
       }
     });
-    document.getElementById('fullBtn').addEventListener('click', function () {
-      if (!state.map) {
-        return;
-      }
-      centerOn(state.map.w / 2, state.map.h / 2, 1);
-      requestRender();
-    });
+    document.getElementById('fullBtn').addEventListener('click', showActualSize);
     const sidebar = document.getElementById('sidebar');
     const toggleSidebar = function () {
       setSidebarHidden(!sidebar.classList.contains('collapsed'));
@@ -1493,6 +1496,8 @@
           fitView();
           requestRender();
         }
+      } else if (e.key === '1') {
+        showActualSize();
       } else if (e.key === 'g' || e.key === 'G') {
         const input = panel.querySelector('input[data-layer="grid"]');
         input.checked = !input.checked;

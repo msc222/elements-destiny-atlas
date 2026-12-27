@@ -1618,8 +1618,9 @@ class Extractor:
         return joined
 
     def extractTeleports(self, g, objs):
-        # 传送点：事件页里带 TeleportAction 的事件。“常规”传送（走进触发，或名字含 teleport）默认显示；
-        # “剧情”传送（按键等其它触发方式，多为过场里的位置搬迁）默认隐藏
+        # 传送点：事件页里带 TeleportAction 的事件。“常规”传送默认显示：动作直接挂在页上，且事件名含 teleport，
+        # 或触发方式是按键(0) / 玩家碰到(1)——走到出口按确认键传送，同样是玩家日常用的传送；
+        # 其余归“剧情”传送，默认隐藏：自动 / 并行 / 脚本 / 道具触发的直接传送，以及藏在过场时间线里的位置搬迁
         result = []
         for o in objs:
             if o.type.name != "MonoBehaviour":
@@ -2092,7 +2093,7 @@ def resolveSelfTeleports(maps, guidToScene, scenePathOf):
         rival = None
         ownerPath = scenePathOf(owner)
         for m2 in maps:
-            if m2 is owner or m2["data"].get("_rawAssembly"):
+            if m2 is owner:
                 continue
             otherBounds = m2["data"]["_bounds"]
             if not all(isInsideBounds(t["tx"], t["ty"], otherBounds) for _, t in edges):
@@ -2124,11 +2125,12 @@ def resolveSelfTeleports(maps, guidToScene, scenePathOf):
 def inferGuidMapping(maps, guidToScene):
     # 对地址簿里没有的场景，用"传送落点落在目标地图范围内 + 出口方向与到达边缘一致 + 往返方向互补"推断
     # 每个场景对应的 GUID，结果写回 guidToScene。返回推断出的场景数。
-    # 坏装配场景（运行时拼装，静态范围无意义）不作为推断目标：它们的可行走矩形以原点为中心，
-    # 会吸走大量"房间局部坐标"落点的匹配，导致其它地图的推断链接失败
+    # 运行时拼装的图照常参与推断：它们的推断用范围取的是序列化状态下的结果（见 extractScene），
+    # 与其它地图口径一致。不要按 _rawAssembly 把它们排除出候选——试过一次，未知目标从 10 个涨到 38 个：
+    # 这几张图是很多传送的真实目的地，排除后整条贪心配对链都会断
     scenePathOf = lambda m: MAP_ROOT + m["id"] + ".unity"
     accepted = resolveSelfTeleports(maps, guidToScene, scenePathOf)
-    unresolved = [m for m in maps if scenePathOf(m) not in guidToScene.values() and not m["data"].get("_rawAssembly")]
+    unresolved = [m for m in maps if scenePathOf(m) not in guidToScene.values()]
     if not unresolved:
         return accepted
     edgesByGuid = defaultdict(list)
@@ -2170,7 +2172,7 @@ def inferGuidMapping(maps, guidToScene):
     # 每一轮只采纳一个配对：得分够高，且同时领先本行（其它候选目标）和本列（其它候选场景）
     matchedRows = set()
     matchedCols = set()
-    accepted = 0
+    inferred = 0
     while True:
         scores = computeScores()
         best = None
@@ -2194,8 +2196,8 @@ def inferGuidMapping(maps, guidToScene):
         guidToScene[guids[j]] = scenePathOf(unresolved[i])
         matchedRows.add(i)
         matchedCols.add(j)
-        accepted += 1
-    return accepted
+        inferred += 1
+    return accepted + inferred
 
 
 def applyTeleportTargets(data, guidToScene):
@@ -2241,7 +2243,6 @@ def loadSceneObjects(scenePath):
 def main():
     parser = argparse.ArgumentParser(description="提取 Elements Destiny 地图数据")
     parser.add_argument("--region", action="append", help="只处理路径包含该子串的地区，可重复给出，如 --region 21-Klarf")
-    parser.add_argument("--include-tests", action="store_true", help="包含 _TestMaps 测试地图")
     parser.add_argument("--from-cache", action="store_true", help="跳过提取，用上一次保存在 .cache 里的结果")
     parser.add_argument("--out", default=None, help="数据输出到这个目录而不是 _地图册（调试用）")
     args = parser.parse_args()
@@ -2252,7 +2253,8 @@ def main():
     print(f"索引就绪：bundle {len(_bundleIndex)}，CAB {len(_cabIndex)}，地图名 {len(mapNames)}")
 
     allScenes = sorted({k for info in _bundleIndex.values() for k in info["scenes"]})
-    mapScenes = [k for k in allScenes if k.startswith(MAP_ROOT) and (args.include_tests or not k.startswith(MAP_ROOT + "_TestMaps"))]
+    # 测试图在 Assets/Scenes/Maps/_TestMaps/ 下，不在地图目录里，自然被排除
+    mapScenes = [k for k in allScenes if k.startswith(MAP_ROOT)]
     if args.region:
         mapScenes = [k for k in mapScenes if any(part in k for part in args.region)]
     wantedSet = set(mapScenes)
@@ -2316,7 +2318,9 @@ def main():
                 keyId = controller["mapName"]["m_TableEntryReference"]["m_KeyId"] if controller else None
                 names = mapNames.get(keyId, {})
                 relative = scenePath[len(MAP_ROOT):-6]
-                if data.pop("_rawAssembly", False):
+                # 标记留在数据里：推断阶段靠它把运行时拼装的图排除出候选，写盘前才由 stripInternal 删除。
+                # 提前取走的话缓存里就没有标记，--from-cache 时既不做二次提取、又把这些图当成推断目标
+                if data.get("_rawAssembly"):
                     flaggedIds.add(relative)
                 folder, fileName = relative.rsplit("/", 1)
                 data["id"] = relative
@@ -2367,10 +2371,17 @@ def main():
             if back:
                 continue
             lst = byMapId[target]["data"]["teleports"]
+            targetData = byMapId[target]["data"]
             for t in ts:
                 if any(w.get("to") == m["id"] and abs(w.get("tx", -999) - t["tx"]) < 2 for w in lst):
                     continue
-                lst.append({"n": "步行连接", "to": m["id"], "tx": t["tx"], "ty": t["ty"], "s": 2})
+                # 同时算出落点在本图里的像素坐标，网页端据此画出标记；
+                # 本图若是运行时拼装的图，稍后重新装配时会按新裁剪框把这个坐标再换算一次
+                lst.append({
+                    "n": "步行连接", "to": m["id"], "tx": t["tx"], "ty": t["ty"], "s": 2,
+                    "x": int(round((t["tx"] - targetData["x0"]) * PIXELS_PER_CELL)),
+                    "y": int(round((targetData["y1"] - t["ty"]) * PIXELS_PER_CELL)),
+                })
                 walkAdded += 1
     if walkAdded:
         print(f"步行连接：补 {walkAdded} 条（单向传送的入口侧）")
