@@ -2126,7 +2126,7 @@ def inferGuidMapping(maps, guidToScene):
     # 对地址簿里没有的场景，用"传送落点落在目标地图范围内 + 出口方向与到达边缘一致 + 往返方向互补"推断
     # 每个场景对应的 GUID，结果写回 guidToScene。返回推断出的场景数。
     # 运行时拼装的图照常参与推断：它们的推断用范围取的是序列化状态下的结果（见 extractScene），
-    # 与其它地图口径一致。不要按 _rawAssembly 把它们排除出候选——试过一次，未知目标从 10 个涨到 38 个：
+    # 与其它地图口径一致。不要按 _rawAssembly 把它们排除出候选——试过一次，未知目标从 12 个涨到 38 个：
     # 这几张图是很多传送的真实目的地，排除后整条贪心配对链都会断
     scenePathOf = lambda m: MAP_ROOT + m["id"] + ".unity"
     accepted = resolveSelfTeleports(maps, guidToScene, scenePathOf)
