@@ -9,7 +9,7 @@
   const VIEW_STORAGE_KEY = 'ed-atlas-views-v1';
   const SIDEBAR_STORAGE_KEY = 'ed-atlas-sidebar-hidden';
   // 版本与作者：页面标题、侧栏、状态栏都从这里取，更新版本只改这一处
-  const APP_VERSION = '1.05';
+  const APP_VERSION = '1.06';
   const APP_AUTHOR = 'msc2';
   const DEFAULT_LAYERS = {
     propsMap: true,
@@ -64,6 +64,7 @@
   const state = {
     index: null,
     atlas: null,
+    loc: null,
     sheets: [],
     byId: new Map(),
     mapCache: new Map(),
@@ -95,16 +96,291 @@
   const tooltip = document.getElementById('tooltip');
   const loadingEl = document.getElementById('loading');
 
-  // 署名与版本：侧栏、状态栏、标签页标题
-  document.title = 'Elements Destiny 地图册 v' + APP_VERSION;
-  const creditEl = document.getElementById('appCredit');
-  if (creditEl) {
-    creditEl.textContent = 'v' + APP_VERSION + ' · 制作 ' + APP_AUTHOR;
+  // ---------- 多语言 ----------
+  // 界面文案与数据里的固定词（存档点/宝箱等）都放这里；游戏名称类文本走 data/loc.js 按需查表
+  const LANG_STORAGE_KEY = 'ed-atlas-lang';
+  const I18N = {
+    zh: {
+      atlas: '地图册',
+      searchPh: '搜索地名：中文 / 德文 / 文件名',
+      prev: '← 上一张', prevTitle: '上一张（←）',
+      next: '下一张 →', nextTitle: '下一张（→）',
+      fit: '适应窗口', fitTitle: '适应窗口（F）',
+      full: '原始大小', fullTitle: '原始大小（1）',
+      sidebarBtnTitle: '显示/隐藏列表', sidebarHandleTitle: '收起地图列表',
+      linksOut: '可通往', linksIn: '来自',
+      hint: '滚轮缩放 · 拖动平移 · 点击传送点跳转',
+      layers: '图层',
+      layerPropsMap: '物件（树木、桥、家具等）',
+      layerChests: '宝箱',
+      layerSaves: '存档点 / 快速旅行点',
+      layerNpc: 'NPC',
+      layerNpcPassive: '不交互的 NPC',
+      layerEnemies: '敌人',
+      layerOverlay: '氛围特效（雾、光影覆盖）',
+      layerBlockers: '不可通行的格子',
+      layerTeleports: '传送点',
+      layerStoryTeleports: '剧情传送',
+      layerCeiling: '天花板 / 上层墙体',
+      layerPropsOther: '采集点与剧情物件',
+      layerHidden: '游戏里隐藏的图层',
+      layerCollisionTiles: '碰撞层的贴图',
+      layerGrid: '网格线',
+      loading: '加载地图数据中…',
+      loadingFail: '数据加载失败',
+      noMaps: '没有地图数据',
+      creditBy: '制作',
+      cellShort: '格', worldCoord: '游戏坐标', sizeCells: ' 格',
+      npcPrefix: 'NPC：', passiveNpc: '不交互的 NPC', npc: 'NPC',
+      enemy: '敌人', enemyMore: ' 等',
+      chestPrefix: '宝箱：', chest: '宝箱',
+      contents: '内容：', contentsEmpty: '内容：空',
+      originalName: '对象原名：',
+      interior: '室内', exterior: '室外',
+      deName: '德文：', zhName: '中文：',
+      unknownTarget: '未能识别的目标', unknownMap: '未能识别的目标地图',
+      unknownTargets: '未能识别的目标 ×', unknownDesc: '这些传送的目标地图不在地址簿中，可能是后期新增的地图',
+      noTeleports: '无传送点', noSource: '暂无记录',
+      walkSuffix: '（步行连接）', storySuffix: '（剧情传送）',
+      walkLink: '步行连接', storyTeleport: '剧情传送', teleport: '传送',
+      landing: '落点坐标', clickGo: '点击前往', clickBack: '点击查看来源地图',
+      savePoint: '存档点', fastTravelPoint: '快速旅行点', walkLinkName: '步行连接'
+    },
+    en: {
+      atlas: 'Atlas',
+      searchPh: 'Search places: English / German / file name',
+      prev: '← Prev', prevTitle: 'Previous map (←)',
+      next: 'Next →', nextTitle: 'Next map (→)',
+      fit: 'Fit window', fitTitle: 'Fit window (F)',
+      full: 'Actual size', fullTitle: 'Actual size (1)',
+      sidebarBtnTitle: 'Show/hide list', sidebarHandleTitle: 'Collapse map list',
+      linksOut: 'Leads to', linksIn: 'Coming from',
+      hint: 'Wheel to zoom · drag to pan · click a teleport to jump',
+      layers: 'Layers',
+      layerPropsMap: 'Props (trees, bridges, furniture…)',
+      layerChests: 'Chests',
+      layerSaves: 'Save / fast travel points',
+      layerNpc: 'NPCs',
+      layerNpcPassive: 'Non-interactive NPCs',
+      layerEnemies: 'Enemies',
+      layerOverlay: 'Ambient effects (fog, light)',
+      layerBlockers: 'Impassable cells',
+      layerTeleports: 'Teleports',
+      layerStoryTeleports: 'Story teleports',
+      layerCeiling: 'Ceiling / upper walls',
+      layerPropsOther: 'Gathering spots & story props',
+      layerHidden: 'Layers hidden in-game',
+      layerCollisionTiles: 'Collision layer tiles',
+      layerGrid: 'Grid lines',
+      loading: 'Loading map data…',
+      loadingFail: 'Failed to load data',
+      noMaps: 'No map data',
+      creditBy: 'by',
+      cellShort: 'Cell', worldCoord: 'Game coords', sizeCells: ' cells',
+      npcPrefix: 'NPC: ', passiveNpc: 'Non-interactive NPC', npc: 'NPC',
+      enemy: 'Enemy', enemyMore: ' et al.',
+      chestPrefix: 'Chest: ', chest: 'Chest',
+      contents: 'Contents: ', contentsEmpty: 'Contents: empty',
+      originalName: 'Object name: ',
+      interior: 'Indoor', exterior: 'Outdoor',
+      deName: 'German: ', zhName: 'Chinese: ',
+      unknownTarget: 'Unknown destination', unknownMap: 'Unknown destination map',
+      unknownTargets: 'Unknown destinations ×', unknownDesc: 'The destination of these teleports is not in the address book; they may be maps added in a later update',
+      noTeleports: 'No teleports', noSource: 'No records',
+      walkSuffix: ' (on foot)', storySuffix: ' (story)',
+      walkLink: 'Walking link', storyTeleport: 'Story teleport', teleport: 'Teleport',
+      landing: 'Landing position', clickGo: 'Click to travel', clickBack: 'Click to view source map',
+      savePoint: 'Save point', fastTravelPoint: 'Fast travel point', walkLinkName: 'Walking link',
+      // 数据里的固定词（键 = 中文原文）
+      '宝箱': 'Chest', '存档点': 'Save point', '快速旅行点': 'Fast travel point', '敌人': 'Enemy', '步行连接': 'Walking link'
+    },
+    de: {
+      atlas: 'Atlas',
+      searchPh: 'Orte suchen: Deutsch / Chinesisch / Dateiname',
+      prev: '← Zurück', prevTitle: 'Vorige Karte (←)',
+      next: 'Weiter →', nextTitle: 'Nächste Karte (→)',
+      fit: 'Einpassen', fitTitle: 'Fenster einpassen (F)',
+      full: 'Originalgröße', fullTitle: 'Originalgröße (1)',
+      sidebarBtnTitle: 'Liste ein-/ausblenden', sidebarHandleTitle: 'Kartenliste einklappen',
+      linksOut: 'Führt zu', linksIn: 'Kommt von',
+      hint: 'Zoom mit Mausrad · Ziehen zum Verschieben · Teleporter anklicken zum Springen',
+      layers: 'Ebenen',
+      layerPropsMap: 'Objekte (Bäume, Brücken, Möbel …)',
+      layerChests: 'Truhen',
+      layerSaves: 'Speicherpunkte / Schnellreisen',
+      layerNpc: 'NPCs',
+      layerNpcPassive: 'Nicht-interaktive NPCs',
+      layerEnemies: 'Gegner',
+      layerOverlay: 'Atmosphäre (Nebel, Licht)',
+      layerBlockers: 'Unpassierbare Zellen',
+      layerTeleports: 'Teleporter',
+      layerStoryTeleports: 'Story-Teleporter',
+      layerCeiling: 'Decke / obere Wände',
+      layerPropsOther: 'Sammelpunkte & Story-Objekte',
+      layerHidden: 'Im Spiel versteckte Ebenen',
+      layerCollisionTiles: 'Kacheln der Kollisionsebene',
+      layerGrid: 'Gitterlinien',
+      loading: 'Kartendaten werden geladen…',
+      loadingFail: 'Daten konnten nicht geladen werden',
+      noMaps: 'Keine Kartendaten',
+      creditBy: 'von',
+      cellShort: 'Zelle', worldCoord: 'Spielkoordinaten', sizeCells: ' Zellen',
+      npcPrefix: 'NPC: ', passiveNpc: 'Nicht-interaktiver NPC', npc: 'NPC',
+      enemy: 'Gegner', enemyMore: ' u. a.',
+      chestPrefix: 'Truhe: ', chest: 'Truhe',
+      contents: 'Inhalt: ', contentsEmpty: 'Inhalt: leer',
+      originalName: 'Objektname: ',
+      interior: 'Innenbereich', exterior: 'Außenbereich',
+      deName: 'Deutsch: ', zhName: 'Chinesisch: ',
+      unknownTarget: 'Unbekanntes Ziel', unknownMap: 'Unbekanntes Ziel',
+      unknownTargets: 'Unbekannte Ziele ×', unknownDesc: 'Das Ziel dieser Teleporter fehlt im Adressbuch, vermutlich später hinzugefügte Karten',
+      noTeleports: 'Keine Teleporter', noSource: 'Keine Einträge',
+      walkSuffix: ' (zu Fuß)', storySuffix: ' (Story)',
+      walkLink: 'Fußweg', storyTeleport: 'Story-Teleporter', teleport: 'Teleporter',
+      landing: 'Ankunftsposition', clickGo: 'Klicken zum Reisen', clickBack: 'Klicken, um die Herkunftskarte zu sehen',
+      savePoint: 'Speicherpunkt', fastTravelPoint: 'Schnellreisepunkt', walkLinkName: 'Fußweg',
+      // 数据里的固定词（键 = 中文原文）
+      '宝箱': 'Truhe', '存档点': 'Speicherpunkt', '快速旅行点': 'Schnellreisepunkt', '敌人': 'Gegner', '步行连接': 'Fußweg'
+    }
+  };
+  let lang = 'zh';
+
+  // 界面固定文案（语义键）
+  function t(key) {
+    const table = I18N[lang] || I18N.zh;
+    return table[key] !== undefined ? table[key] : I18N.zh[key];
   }
-  const versionEl = document.getElementById('versionInfo');
-  if (versionEl) {
-    versionEl.textContent = 'v' + APP_VERSION + ' · ' + APP_AUTHOR;
+
+  // 单条游戏文本翻译：先查数据名称表（data/loc.js），再查界面表里的固定词；
+  // 尾部带序号的变体（如"路人1"）剥掉数字按基础词翻译再拼回
+  function lookupTr(text) {
+    if (!text) {
+      return null;
+    }
+    const entry = state.loc ? state.loc[text] : null;
+    if (entry) {
+      const value = entry[lang] || (lang === 'en' ? entry.de : entry.en);
+      if (value) {
+        return value;
+      }
+    }
+    if (I18N[lang] && I18N[lang][text] !== undefined) {
+      return I18N[lang][text];
+    }
+    return null;
   }
+
+  function tr(text) {
+    if (!text || lang === 'zh') {
+      return text;
+    }
+    const hit = lookupTr(text);
+    if (hit !== null) {
+      return hit;
+    }
+    // 尾部带序号的变体（如"路人1"、"书4"）剥掉数字按基础词翻译再拼回
+    const m = /^(.+?)(\d+)$/.exec(text);
+    if (m && m[1]) {
+      const base = lookupTr(m[1]);
+      if (base !== null) {
+        return base + ' ' + m[2];
+      }
+    }
+    return text;
+  }
+
+  // 地图显示名：中文用 zhMap（手工翻译），英文用 enMap，德文用 deMap（文件名本身是德文）
+  function mapName(entry) {
+    if (!entry) {
+      return '';
+    }
+    if (lang === 'en') {
+      return entry.enMap || (entry.en ? entry.en + ' · ' + entry.file : entry.file);
+    }
+    if (lang === 'de') {
+      return entry.deMap || entry.file;
+    }
+    return entry.zhMap || (entry.zh ? entry.zh + ' · ' + entry.file : entry.file);
+  }
+
+  // 地区名（侧栏分组标题的补充说明）
+  function regionName(region) {
+    if (lang === 'en') {
+      return region.en || '';
+    }
+    if (lang === 'de') {
+      return region.de || '';
+    }
+    return region.zh || '';
+  }
+
+  // 副标题/悬停里的参考名：中文模式看德文原名，其他语言看中文名
+  function refName(entry) {
+    if (!entry) {
+      return null;
+    }
+    if (lang === 'de') {
+      return entry.zh && entry.zh !== entry.de ? { label: t('zhName'), text: entry.zh } : null;
+    }
+    return entry.de && entry.de !== entry.zh ? { label: t('deName'), text: entry.de } : null;
+  }
+
+  // 把静态界面文案替换成当前语言（data-i18n* 属性标记的元素）
+  function applyStaticI18n() {
+    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : lang;
+    document.title = (lang === 'zh' ? 'Elements Destiny 地图册' : 'Elements Destiny Atlas') + ' v' + APP_VERSION;
+    const creditEl = document.getElementById('appCredit');
+    if (creditEl) {
+      creditEl.textContent = 'v' + APP_VERSION + ' · ' + t('creditBy') + ' ' + APP_AUTHOR;
+    }
+    const versionEl = document.getElementById('versionInfo');
+    if (versionEl) {
+      versionEl.textContent = 'v' + APP_VERSION + ' · ' + APP_AUTHOR;
+    }
+    for (const el of document.querySelectorAll('[data-i18n]')) {
+      el.textContent = t(el.dataset.i18n);
+    }
+    for (const el of document.querySelectorAll('[data-i18n-ph]')) {
+      el.placeholder = t(el.dataset.i18nPh);
+    }
+    for (const el of document.querySelectorAll('[data-i18n-title]')) {
+      el.title = t(el.dataset.i18nTitle);
+    }
+  }
+
+  function setLang(next) {
+    if (!I18N[next]) {
+      return;
+    }
+    lang = next;
+    try {
+      localStorage.setItem(LANG_STORAGE_KEY, lang);
+    } catch (e) {
+      // 隐私模式下无法写入，本次会话内仍然有效
+    }
+    applyStaticI18n();
+    tooltip.hidden = true;
+    if (state.index) {
+      if (state.currentId) {
+        updateHeader();
+      }
+      updateLinks();
+      buildSidebar();
+    }
+    requestRender();
+  }
+
+  function initLang() {
+    let saved = null;
+    try {
+      saved = localStorage.getItem(LANG_STORAGE_KEY);
+    } catch (e) {
+      // 读取失败按默认语言处理
+    }
+    lang = I18N[saved] ? saved : 'zh';
+    applyStaticI18n();
+  }
+  initLang();
 
   function loadLayers() {
     try {
@@ -231,6 +507,10 @@
   }
 
   // 由 data/*.js 调用的回调
+  window.__edLoc = function (data) {
+    state.loc = data;
+  };
+
   window.__edIndex = function (data) {
     state.index = data;
     for (const m of data.maps) {
@@ -536,18 +816,19 @@
     const now = performance.now();
     ctx.font = '12px "Segoe UI", "Microsoft YaHei", sans-serif';
     ctx.textBaseline = 'middle';
-    for (const t of visibleTeleports()) {
-      const p = toScreen(t.x, t.y);
+    // 注意循环变量不能叫 t，会遮蔽全局翻译函数 t()
+    for (const tp of visibleTeleports()) {
+      const p = toScreen(tp.x, tp.y);
       if (p[0] < -60 || p[1] < -60 || p[0] > w + 60 || p[1] > h + 60) {
         continue;
       }
-      const hot = state.hover === t;
-      const highlighted = state.highlightTo && t.to === state.highlightTo && now < state.highlightUntil;
+      const hot = state.hover === tp;
+      const highlighted = state.highlightTo && tp.to === state.highlightTo && now < state.highlightUntil;
       if (highlighted) {
-        drawPulse(ctx, t.x, t.y, now, '#f0b64a');
+        drawPulse(ctx, tp.x, tp.y, now, '#f0b64a');
       }
-      const isStory = t.s === 1;
-      const isWalk = t.s === 2;
+      const isStory = tp.s === 1;
+      const isWalk = tp.s === 2;
       const radius = hot || highlighted ? 9 : 6.5;
       ctx.beginPath();
       ctx.arc(p[0], p[1], radius, 0, Math.PI * 2);
@@ -564,15 +845,15 @@
         ctx.lineWidth = 2;
         ctx.stroke();
       }
-      if (!t.to) {
+      if (!tp.to) {
         ctx.beginPath();
         ctx.arc(p[0], p[1], radius + 3, 0, Math.PI * 2);
         ctx.strokeStyle = 'rgba(255,90,90,0.95)';
         ctx.stroke();
       }
       if (scale >= 0.3 || hot || highlighted) {
-        const target = t.to ? state.byId.get(t.to) : null;
-        const text = (isWalk ? '🚶 ' : '→ ') + (target ? (target.zhMap || target.file) : '未能识别的目标');
+        const target = tp.to ? state.byId.get(tp.to) : null;
+        const text = (isWalk ? '🚶 ' : '→ ') + (target ? mapName(target) : t('unknownTarget'));
         const tx = p[0] + radius + 5;
         const ty = p[1] - radius - 4;
         const width = ctx.measureText(text).width;
@@ -628,15 +909,16 @@
       ctx.strokeStyle = '#0a0c10';
       ctx.stroke();
       if (scale >= 0.3 || hot) {
-        let text = p.n;
+        let text = tr(p.n);
         if (p.k === 'npc' || p.k === 'npcPassive') {
-          text = 'NPC：' + p.n;
+          text = t('npcPrefix') + tr(p.n);
         } else if (p.k === 'enemy') {
           // 名字可能有很多种敌人，标签只显示等级和第一种，完整的放在悬停说明里
-          const firstName = p.n.split('、')[0];
-          text = (p.d ? p.d + ' ' : '敌人 ') + firstName + (p.n.includes('、') ? ' 等' : '');
+          const firstName = tr(p.n.split('、')[0]);
+          text = (p.d ? p.d + ' ' : t('enemy') + ' ') + firstName + (p.n.includes('、') ? t('enemyMore') : '');
         } else if (p.k === 'chest' && p.d) {
-          text = '宝箱：' + (p.d.length > 24 ? p.d.slice(0, 24) + '…' : p.d);
+          const detail = tr(p.d);
+          text = t('chestPrefix') + (detail.length > 24 ? detail.slice(0, 24) + '…' : detail);
         }
         const tx = sx + r + 5;
         const width = ctx.measureText(text).width;
@@ -739,7 +1021,7 @@
       state.mapCache.set(id, map);
     }
     loadingEl.hidden = true;
-    loadingEl.textContent = '加载地图数据中…';
+    loadingEl.textContent = t('loading');
     state.currentId = id;
     state.map = map;
     state.hover = null;
@@ -782,15 +1064,16 @@
 
   function updateHeader() {
     const entry = state.byId.get(state.currentId);
-    document.getElementById('mapTitle').textContent = entry.zhMap || (entry.zh ? entry.zh + ' · ' + entry.file : entry.file);
+    document.getElementById('mapTitle').textContent = mapName(entry);
     const parts = [entry.file];
-    if (entry.de && entry.de !== entry.zh) {
-      parts.push('德文：' + entry.de);
+    const ref = refName(entry);
+    if (ref) {
+      parts.push(ref.label + ref.text);
     }
-    parts.push(entry.interior ? '室内' : '室外');
+    parts.push(entry.interior ? t('interior') : t('exterior'));
     document.getElementById('mapSubtitle').textContent = parts.join(' ｜ ');
     const map = state.map;
-    document.getElementById('sizeInfo').textContent = Math.round(map.w / CELL) + ' × ' + Math.round(map.h / CELL) + ' 格';
+    document.getElementById('sizeInfo').textContent = Math.round(map.w / CELL) + ' × ' + Math.round(map.h / CELL) + t('sizeCells');
   }
 
   function updateHash() {
@@ -829,7 +1112,7 @@
       seen.get(t.to).push(t);
     }
     if (!state.map.teleports.length) {
-      out.appendChild(makeChip('无传送点', '', 'none'));
+      out.appendChild(makeChip(t('noTeleports'), '', 'none'));
     }
     for (const [target, teleports] of seen) {
       const entry = state.byId.get(target);
@@ -840,14 +1123,14 @@
         return t.s === 1;
       });
       const prefix = walkOnly ? '🚶 ' : storyOnly ? '⟡ ' : '';
-      const suffix = walkOnly ? '（步行连接）' : storyOnly ? '（剧情传送）' : '';
-      const chip = makeChip(prefix + (entry ? entry.zhMap || entry.file : target), (entry ? entry.zh + '\n' : '') + '点击前往' + suffix, '', function () {
+      const suffix = walkOnly ? t('walkSuffix') : storyOnly ? t('storySuffix') : '';
+      const chip = makeChip(prefix + (entry ? mapName(entry) : target), (entry ? entry.zh + '\n' : '') + t('clickGo') + suffix, '', function () {
         showMap(target, { tx: teleports[0].tx, ty: teleports[0].ty });
       });
       out.appendChild(chip);
     }
     if (unknown) {
-      out.appendChild(makeChip('未能识别的目标 ×' + unknown, '这些传送的目标地图不在地址簿中，可能是后期新增的地图', 'unknown'));
+      out.appendChild(makeChip(t('unknownTargets') + unknown, t('unknownDesc'), 'unknown'));
     }
     const sources = new Set();
     for (const link of state.index.links) {
@@ -856,11 +1139,11 @@
       }
     }
     if (!sources.size) {
-      into.appendChild(makeChip('暂无记录', '', 'none'));
+      into.appendChild(makeChip(t('noSource'), '', 'none'));
     }
     for (const source of sources) {
       const entry = state.byId.get(source);
-      into.appendChild(makeChip(entry ? entry.zhMap || entry.file : source, (entry ? entry.zh + '\n' : '') + '点击查看来源地图', '', function () {
+      into.appendChild(makeChip(entry ? mapName(entry) : source, (entry ? entry.zh + '\n' : '') + t('clickBack'), '', function () {
         showMap(source, { highlightTo: state.currentId });
       }));
     }
@@ -869,7 +1152,7 @@
   // ---------- 侧栏 ----------
 
   function matchesEntry(entry, query) {
-    return (entry.id + ' ' + entry.file + ' ' + (entry.zh || '') + ' ' + (entry.zhMap || '') + ' ' + (entry.de || '')).toLowerCase().includes(query);
+    return (entry.id + ' ' + entry.file + ' ' + (entry.zh || '') + ' ' + (entry.zhMap || '') + ' ' + (entry.de || '') + ' ' + (entry.en || '') + ' ' + (entry.enMap || '')).toLowerCase().includes(query);
   }
 
   function buildSidebar() {
@@ -901,15 +1184,18 @@
       const shortName = region.id.split('/').pop();
       // 顶级地区保留游戏里的地区编号（也是章节顺序），子地区去掉自己的编号
       const displayName = depth > 0 ? shortName.replace(/^\d+-/, '') : shortName;
-      summary.textContent = (depth > 0 ? '└ ' : '') + displayName + (region.zh ? ' · ' + region.zh : '') + '（' + shown.length + '）';
+      const regionLabel = regionName(region);
+      const countText = lang === 'zh' ? '（' + shown.length + '）' : ' (' + shown.length + ')';
+      summary.textContent = (depth > 0 ? '└ ' : '') + displayName + (regionLabel ? ' · ' + regionLabel : '') + countText;
       summary.title = region.id;
       details.appendChild(summary);
       const ul = document.createElement('ul');
       for (const m of shown) {
         const li = document.createElement('li');
         li.dataset.id = m.id;
-        li.title = m.de && m.de !== m.zh ? m.file + '\n德文：' + m.de : m.file;
-        li.textContent = m.zhMap || m.file;
+        const ref = refName(m);
+        li.title = m.file + (ref ? '\n' + ref.label + ref.text : '');
+        li.textContent = mapName(m);
         li.addEventListener('click', function () {
           showMap(m.id);
         });
@@ -1075,7 +1361,7 @@
     }
     const worldX = map.x0 + px / CELL;
     const worldY = map.y1 - py / CELL;
-    document.getElementById('posInfo').textContent = '格 (' + Math.floor(worldX) + ', ' + Math.floor(worldY) + ')　游戏坐标 (' + worldX.toFixed(1) + ', ' + worldY.toFixed(1) + ')';
+    document.getElementById('posInfo').textContent = t('cellShort') + ' (' + Math.floor(worldX) + ', ' + Math.floor(worldY) + ')　' + t('worldCoord') + ' (' + worldX.toFixed(1) + ', ' + worldY.toFixed(1) + ')';
   }
 
   function updateTooltip(hit, sx, sy) {
@@ -1084,27 +1370,27 @@
       return;
     }
     const isEnemy = hit.k === 'enemy';
-    const title = isEnemy ? (hit.d ? hit.d : '敌人') : hit.n;
+    const title = isEnemy ? (hit.d ? hit.d : t('enemy')) : tr(hit.n);
     let html = '<b>' + escapeHtml(title) + '</b><br>';
     if (hit.k) {
       // 兴趣点
       if (hit.k === 'npc' || hit.k === 'npcPassive') {
         // 有中文名时说明里存的是对象原名，一并显示便于对照
-        html += (hit.k === 'npcPassive' ? '不交互的 NPC' : 'NPC') + (hit.d ? '<br><span style="color:#8f9aab">对象原名：' + escapeHtml(hit.d) + '</span>' : '');
+        html += (hit.k === 'npcPassive' ? t('passiveNpc') : t('npc')) + (hit.d ? '<br><span style="color:#8f9aab">' + t('originalName') + escapeHtml(hit.d) + '</span>' : '');
       } else if (isEnemy) {
-        html += (hit.d.includes('Boss') ? '<span style="color:#ff9a9a">Boss</span>　' : '敌人　') + escapeHtml(hit.n);
+        html += (hit.d.includes('Boss') ? '<span style="color:#ff9a9a">Boss</span>　' : t('enemy') + '　') + escapeHtml(tr(hit.n));
       } else if (hit.k === 'chest') {
-        html += '宝箱<br>' + (hit.d ? '内容：' + escapeHtml(hit.d) : '内容：空');
+        html += t('chest') + '<br>' + (hit.d ? t('contents') + escapeHtml(tr(hit.d)) : t('contentsEmpty'));
       } else {
-        html = '<b>' + escapeHtml(hit.n) + '</b>';
+        html = '<b>' + escapeHtml(tr(hit.n)) + '</b>';
       }
     } else {
       const target = hit.to ? state.byId.get(hit.to) : null;
-      html += hit.s === 1 ? '剧情传送' : hit.s === 2 ? '步行连接' : '传送';
-      html += target ? ' → ' + escapeHtml(target.zhMap || target.file) : ' → <span style="color:#ff9a9a">未能识别的目标地图</span>';
-      html += '<br>落点坐标 (' + hit.tx + ', ' + hit.ty + ')';
+      html += hit.s === 1 ? t('storyTeleport') : hit.s === 2 ? t('walkLink') : t('teleport');
+      html += target ? ' → ' + escapeHtml(mapName(target)) : ' → <span style="color:#ff9a9a">' + escapeHtml(t('unknownMap')) + '</span>';
+      html += '<br>' + t('landing') + ' (' + hit.tx + ', ' + hit.ty + ')';
       if (target) {
-        html += '<br><span style="color:#8f9aab">点击前往</span>';
+        html += '<br><span style="color:#8f9aab">' + t('clickGo') + '</span>';
       }
     }
     tooltip.innerHTML = html;
@@ -1129,6 +1415,13 @@
   }
 
   function bindUiEvents() {
+    const langSelect = document.getElementById('langSelect');
+    if (langSelect) {
+      langSelect.value = lang;
+      langSelect.addEventListener('change', function () {
+        setLang(langSelect.value);
+      });
+    }
     const search = document.getElementById('searchInput');
     search.addEventListener('input', function () {
       state.filter = search.value;
@@ -1240,6 +1533,11 @@
     setSidebarHidden(sidebarHidden);
     resizeCanvas();
     try {
+      await loadScript('data/loc.js');
+    } catch (e) {
+      // 旧版数据没有 loc.js：名称保持中文原样
+    }
+    try {
       await loadScript('data/index.js');
       await loadScript('data/atlas.js');
       state.sheets = await Promise.all(state.atlas.sheets.map(function (sheet) {
@@ -1248,7 +1546,7 @@
     } catch (err) {
       loadingEl.hidden = false;
       loadingEl.textContent = String(err.message || err);
-      document.getElementById('mapTitle').textContent = '数据加载失败';
+      document.getElementById('mapTitle').textContent = t('loadingFail');
       return;
     }
     buildSidebar();
@@ -1257,7 +1555,7 @@
     if (first) {
       showMap(first);
     } else {
-      document.getElementById('mapTitle').textContent = '没有地图数据';
+      document.getElementById('mapTitle').textContent = t('noMaps');
     }
   }
 

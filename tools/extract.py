@@ -25,6 +25,9 @@ OUT_DIR = os.path.dirname(TOOLS_DIR)
 GAME_DIR = os.path.dirname(OUT_DIR)
 GAME_DATA = os.path.join(GAME_DIR, "Elements Destiny_Data")
 BUNDLE_DIR = os.path.join(GAME_DATA, "StreamingAssets", "aa", "StandaloneWindows64")
+# 汉化补丁（.elements-destiny-zh）backup/ 目录存的是被替换前的原版游戏文件：
+# 那里的 en 本地化表是英文、de 表是德文，是三语功能里英文的唯一数据源
+BACKUP_DIR = os.path.join(GAME_DIR, ".elements-destiny-zh", "backup")
 CATALOG_PATH = os.path.join(GAME_DATA, "StreamingAssets", "aa", "catalog.bin")
 CACHE_DIR = os.path.join(TOOLS_DIR, ".cache")
 DATA_DIR = os.path.join(OUT_DIR, "data")
@@ -88,7 +91,7 @@ def buildIndexes():
     os.makedirs(CACHE_DIR, exist_ok=True)
     bundlePath = os.path.join(CACHE_DIR, "bundles.json")
     cabPath = os.path.join(CACHE_DIR, "cabs.json")
-    namesPath = os.path.join(CACHE_DIR, "mapnames.json")
+    namesPath = os.path.join(CACHE_DIR, "mapnames_v2.json")  # v2：新增 en（英文，来自原版备份）
     if os.path.exists(bundlePath) and os.path.exists(cabPath):
         with open(bundlePath, encoding="utf-8") as f:
             _bundleIndex = json.load(f)
@@ -146,6 +149,11 @@ def buildIndexes():
             continue
         for entry in table["m_TableData"]:
             names.setdefault(entry["m_Id"], {})[locale] = entry["m_Localized"]
+    # 英文地图名从原版备份的 en 表读取（汉化版的 en 表已是中文）
+    backupNames = loadBackupLocalization(("Mapnames",))
+    for entry in backupNames.get("Mapnames_en.asset", {}).get("m_TableData", []):
+        if entry.get("m_Localized"):
+            names.setdefault(entry["m_Id"], {})["en"] = entry["m_Localized"]
     with open(namesPath, "w", encoding="utf-8") as f:
         json.dump(names, f, ensure_ascii=False)
     return names
@@ -357,10 +365,43 @@ def cleanNpcName(name):
 LOCALIZATION_TABLES = ("ItemNames", "CharacterNames", "EnemyName")
 
 
+def loadBackupLocalization(prefixes):
+    # 从汉化补丁的原版备份（.elements-destiny-zh/backup）读取本地化表：
+    # 备份里 en 槽是英文、de 槽是德文。返回 {资产名: typetree}，备份不存在时返回空
+    result = {}
+    if not os.path.isdir(BACKUP_DIR):
+        print("  未找到原版备份目录，英文数据缺失：", BACKUP_DIR)
+        return result
+    for name in os.listdir(BACKUP_DIR):
+        path = os.path.join(BACKUP_DIR, name)
+        if not os.path.isfile(path):
+            continue
+        try:
+            env = UnityPy.load(path)
+        except Exception:
+            continue
+        for o in env.objects:
+            if o.type.name != "AssetBundle":
+                continue
+            for key, entry in o.read().m_Container:
+                if key.startswith("Assets/Data/Localization/") and getattr(entry.asset, "m_PathID", 0):
+                    base = os.path.basename(key).replace(" ", "")
+                    stem = base[:-len(".asset")] if base.endswith(".asset") else ""
+                    if stem.endswith("SharedData"):
+                        family, slot = stem[:-len("SharedData")], "shared"
+                    elif "_" in stem:
+                        family, slot = stem[:stem.rfind("_")], stem[stem.rfind("_") + 1:]
+                    else:
+                        continue
+                    if family in prefixes and slot in ("en", "de", "shared"):
+                        result[base] = entry.asset.deref().read_typetree()
+    return result
+
+
 def loadLocalizationTables():
-    # 读取物品名 / 角色名 / 敌人名三张本地化表，返回 {表名: {键: {"key", "id", "zh", "de"}}}
-    # 汉化版把中文写进了 en 表；结果缓存到 .cache/localization.json
-    cachePath = os.path.join(CACHE_DIR, "localization.json")
+    # 读取物品名 / 角色名 / 敌人名三张本地化表，返回 {表名: {键: {"key", "id", "zh", "de", "en"}}}
+    # 汉化版把中文写进了 en 表；de 表是德文；英文从原版备份的 en 表读取。缓存到 .cache/localization_v2.json
+    cachePath = os.path.join(CACHE_DIR, "localization_v2.json")
     if os.path.exists(cachePath):
         with open(cachePath, encoding="utf-8") as f:
             return json.load(f)
@@ -375,14 +416,19 @@ def loadLocalizationTables():
                 for key, entry in o.read().m_Container:
                     if key.startswith("Assets/Data/Localization/") and getattr(entry.asset, "m_PathID", 0):
                         raw[os.path.basename(key).replace(" ", "")] = entry.asset.deref().read_typetree()
+    backupRaw = loadBackupLocalization(LOCALIZATION_TABLES)
     result = {}
     for base in LOCALIZATION_TABLES:
         table = {e["m_Key"]: {"key": e["m_Key"], "id": e["m_Id"]} for e in raw.get(base + "SharedData.asset", {}).get("m_Entries", [])}
         keyById = {v["id"]: k for k, v in table.items()}
-        for locale, suffix in (("zh", "en"), ("de", "de")):
-            for entry in raw.get(f"{base}_{suffix}.asset", {}).get("m_TableData", []):
+        # zh 来自汉化版的 en 表；de 来自汉化版/原版的 de 表；en 来自原版备份的 en 表
+        for locale, suffix, source in (("zh", "en", raw), ("de", "de", raw or backupRaw), ("en", "en", backupRaw)):
+            tableFile = source.get(f"{base}_{suffix}.asset")
+            if tableFile is None:
+                continue
+            for entry in tableFile.get("m_TableData", []):
                 key = keyById.get(entry["m_Id"])
-                if key:
+                if key and entry.get("m_Localized"):
                     table[key][locale] = entry["m_Localized"]
         result[base] = table
     with open(cachePath, "w", encoding="utf-8") as f:
@@ -869,6 +915,39 @@ class Extractor:
         for key, value in tables.get("EnemyName", {}).items():
             self.enemyByKey[value.get("de") or key.split(":")[-1]] = value
         self.characterNames = CharacterNameResolver(tables.get("CharacterNames", {}))
+        # 三语名称表：键 = 中文名（数据里存的显示文本），值 = {en, de}。
+        # 网页端按当前语言查这张表换文本，查不到就原样显示中文
+        self.loc = {}
+        for family in tables.values():
+            for value in family.values():
+                zh = value.get("zh")
+                if zh and zh not in self.loc:
+                    self.loc[zh] = {"en": value.get("en") or "", "de": value.get("de") or ""}
+        for names in mapNames.values():
+            zh = names.get("zh")
+            if zh and zh not in self.loc:
+                self.loc[zh] = {"en": names.get("en") or "", "de": names.get("de") or ""}
+        # name_zh.json（德文原名 -> 手工中文译名）反向填入：德语下显示德文原名，官方表优先
+        for de, zh in self.characterNames.rawNameZh.items():
+            if zh and zh not in self.loc:
+                self.loc[zh] = {"en": "", "de": de}
+        # 主角团条目（CN_Extra_<Name>）：汉化版只填了中文，en/de 槽是空的，原版表里这些键
+        # 也没有英文值。这些角色的英文/德文名就是键名尾部（CN_Extra_Steve -> Steve，人名
+        # en/de 同形），按此回填，否则英/德模式下这些名字会原样显示中文；尾部 "?" 是
+        # 汉化者标记的疑义，不属于名字本身
+        for key, value in tables.get("CharacterNames", {}).items():
+            m = re.match(r"^CN_Extra_(.+)$", key)
+            if not m:
+                continue
+            name = m.group(1).rstrip("?").strip()
+            zh = value.get("zh")
+            if not zh or not name:
+                continue
+            entry = self.loc.setdefault(zh, {"en": "", "de": ""})
+            if not entry["en"]:
+                entry["en"] = name
+            if not entry["de"]:
+                entry["de"] = name
         self.battleCache = {}
         self.spriteIds = {}     # (Sprite 对象, 颜色) -> spriteId
         self.sprites = []       # spriteId -> {loc, w, h}
@@ -1429,6 +1508,30 @@ class Extractor:
             pois.append({"x": wx, "y": wy, "k": kind, "n": name, "d": detail})
         return pois
 
+    def recordLoc(self, zh, en, de):
+        # 记录组合名（多种敌人"甲、乙"、宝箱内容"物品 ×2、物品 ×1"）的三语整体条目
+        if zh and zh not in self.loc:
+            self.loc[zh] = {"en": en or "", "de": de or ""}
+
+    def rebuildLocFor(self, text):
+        # --from-cache 模式下组合名的三语条目没在提取时记录，这里按同样的拼接规则离线重建：
+        # 按"、"分段，每段是"名字"或"名字 ×数量"，逐段查三语表后重新拼接
+        if not text or text in self.loc:
+            return
+        zhParts = text.split("、")
+        enParts = []
+        deParts = []
+        for part in zhParts:
+            name, sep, amount = part.rpartition("×")
+            name = name.strip() if sep else part
+            entry = self.loc.get(name)
+            if entry is None:
+                return
+            suffix = ("×" + amount.strip()) if sep else ""
+            enParts.append((entry.get("en") or name) + (" ×" + amount.strip() if sep else ""))
+            deParts.append((entry.get("de") or name) + suffix)
+        self.recordLoc(text, ", ".join(enParts), ", ".join(deParts))
+
     def describeEnemy(self, obj, tt):
         # 汇总这个敌人全部战斗组合里出现的敌人种类，等级取自敌人资产（SO_EnemyCharacter）的 level 字段
         found = OrderedDict()
@@ -1449,9 +1552,16 @@ class Extractor:
         if not found:
             return "敌人", ""
         names = []
+        enNames = []
+        deNames = []
         for key in found:
             localized = self.enemyByKey.get(key, {})
-            names.append(localized.get("zh") or localized.get("de") or key)
+            zh = localized.get("zh") or localized.get("de") or key
+            names.append(zh)
+            enNames.append(localized.get("en") or zh)
+            deNames.append(localized.get("de") or zh)
+        joined = "、".join(names)
+        self.recordLoc(joined, ", ".join(enNames), ", ".join(deNames))
         levels = sorted({v[0] for v in found.values() if v[0]})
         detail = ""
         if len(levels) == 1:
@@ -1460,14 +1570,14 @@ class Extractor:
             detail = f"Lv.{levels[0]}–{levels[-1]}"
         if any(v[1] for v in found.values()):
             detail += " · Boss"
-        return "、".join(names), detail
+        return joined, detail
 
-    def getItemName(self, item):
-        # 物品的中文名：物品资产里名为 xxxName 的本地化字段指向物品名表；查不到时用资产原名
+    def getItemNames(self, item):
+        # 物品的三语名：{zh, en, de}。物品资产里名为 xxxName 的本地化字段指向物品名表；查不到时用资产原名
         key = (item.assets_file.name, item.path_id)
         if key not in self.itemNames:
             tt = item.read_typetree()
-            name = tt.get("m_Name", "?")
+            names = {"zh": tt.get("m_Name", "?"), "en": "", "de": ""}
             for fieldName, value in tt.items():
                 fieldNameLower = fieldName.lower()
                 if "name" not in fieldNameLower or "desc" in fieldNameLower or not isinstance(value, dict):
@@ -1477,20 +1587,35 @@ class Extractor:
                     continue
                 entry = self.itemTable.get(reference.get("m_Key")) or self.itemById.get(reference.get("m_KeyId"))
                 if entry:
-                    name = entry.get("zh") or entry.get("de") or name
+                    names = {
+                        "zh": entry.get("zh") or entry.get("de") or names["zh"],
+                        "en": entry.get("en") or "",
+                        "de": entry.get("de") or "",
+                    }
                     break
-            self.itemNames[key] = name
+            self.itemNames[key] = names
         return self.itemNames[key]
 
+    def getItemName(self, item):
+        return self.getItemNames(item)["zh"]
+
     def describeLoot(self, obj, tt):
-        # 宝箱内容："物品名 ×数量"，用顿号连接
-        parts = []
+        # 宝箱内容："物品名 ×数量"，中文用顿号连接，英文/德文用逗号连接并记录三语条目
+        zhParts = []
+        enParts = []
+        deParts = []
         for entry in tt.get("items", []):
             item = deref(obj.assets_file, entry.get("item")) if isinstance(entry, dict) else None
             if item is None:
                 continue
-            parts.append(f"{self.getItemName(item)} ×{entry.get('amount', 1)}")
-        return "、".join(parts)
+            amount = entry.get("amount", 1)
+            names = self.getItemNames(item)
+            zhParts.append(f"{names['zh']} ×{amount}")
+            enParts.append(f"{names['en'] or names['zh']} ×{amount}")
+            deParts.append(f"{names['de'] or names['zh']} ×{amount}")
+        joined = "、".join(zhParts)
+        self.recordLoc(joined, ", ".join(enParts), ", ".join(deParts))
+        return joined
 
     def extractTeleports(self, g, objs):
         # 传送点：事件页里带 TeleportAction 的事件。“常规”传送（走进触发，或名字含 teleport）默认显示；
@@ -2144,6 +2269,15 @@ def main():
         maps = saved["maps"]
         extractor.sprites = saved["sprites"]
         extractor.stats.update(saved["stats"])
+        # NPC 纸娃娃合成贴图（doll）在提取时合成、只在内存里；不恢复它图集就会缺这批立绘
+        extractor.npcDollImages = saved.get("dolls") or {}
+        if not extractor.npcDollImages:
+            print("  警告：缓存里没有 NPC 立绘合成贴图（旧版缓存），图集将缺少立绘；请重新全量提取一次")
+        # 缓存里的地图记录是旧版结构、没有 en 字段，按 Mapnames 键回填英文名
+        keyToNames = {n.get("key"): n for n in mapNames.values() if n.get("key")}
+        for m in maps:
+            if "en" not in m:
+                m["en"] = keyToNames.get(m.get("key"), {}).get("en")
         flaggedIds = {m["id"] for m in maps if m["data"].get("_rawAssembly")}
         mapScenes = [MAP_ROOT + m["id"] + ".unity" for m in maps]
         guidToScene = buildGuidToScene(allScenes)
@@ -2192,6 +2326,7 @@ def main():
                     "file": fileName,
                     "zh": names.get("zh") or names.get("de") or fileName,
                     "de": names.get("de"),
+                    "en": names.get("en"),
                     "key": names.get("key"),
                     "interior": controller["isInteriorMap"] if controller else 0,
                     "w": data["w"],
@@ -2205,7 +2340,7 @@ def main():
         if args.out is None:
             # 指定了 --out 的调试运行不覆盖缓存，免得把上一次的完整结果冲掉
             with open(statePath, "wb") as f:
-                pickle.dump({"maps": maps, "sprites": extractor.sprites, "stats": dict(extractor.stats)}, f)
+                pickle.dump({"maps": maps, "sprites": extractor.sprites, "stats": dict(extractor.stats), "dolls": extractor.npcDollImages}, f)
     def sortKey(record):
         # 先按顶级地区排；嵌在地区目录下的子地区（如 洛朗城堡/废弃档案）排在父地区之后
         parts = record["id"].split("/")
@@ -2274,11 +2409,18 @@ def main():
     atlas = buildAtlas(extractor.sprites, os.path.join(DATA_DIR, "atlas"), extractor.npcDollImages)
     for i, m in enumerate(maps):
         m["f"] = f"maps/m_{i:04d}.js"
+    # --from-cache 载入的数据里组合名（多敌名、宝箱内容）没经过提取流程，按拼接规则离线补全三语条目
+    for m in maps:
+        for p in m["data"].get("pois", []):
+            extractor.rebuildLocFor(p.get("n"))
+            extractor.rebuildLocFor(p.get("d"))
     regions = OrderedDict()
     for m in maps:
-        region = regions.setdefault(m["region"], {"id": m["region"], "zh": None, "de": None, "maps": []})
+        region = regions.setdefault(m["region"], {"id": m["region"], "zh": None, "de": None, "en": None, "maps": []})
         region["maps"].append(m)
         region["zh"] = region["zh"] or m["zh"]
+        region["de"] = region["de"] or m.get("de")
+        region["en"] = region["en"] or m.get("en")
     # 每张地图的中文名 = 游戏里的地区中文（zh 字段）+ 翻译表里的地点（mapname_zh.json，键为文件名）
     translations = {}
     transPath = os.path.join(TOOLS_DIR, "mapname_zh.json")
@@ -2286,24 +2428,57 @@ def main():
         with open(transPath, encoding="utf-8") as f:
             translations = json.load(f)
     regionZh = {r["id"]: r["zh"] for r in regions.values()}
+    # 英文地点翻译表（tools/mapname_en.json，键同 mapname_zh.json）；德文地点直接用文件名（文件名本身是德文）
+    translationsEn = {}
+    transEnPath = os.path.join(TOOLS_DIR, "mapname_en.json")
+    if os.path.exists(transEnPath):
+        with open(transEnPath, encoding="utf-8") as f:
+            translationsEn = json.load(f)
+    regionEn = {r["id"]: r["en"] or "" for r in regions.values()}
+    regionDe = {r["id"]: r["de"] or "" for r in regions.values()}
     missing = 0
     for m in maps:
         location = translations.get(m["file"])
         if location is None:
             missing += 1
-            continue
         base = regionZh.get(m["region"], "")
-        if not location:
+        if location is None:
+            pass  # 没有翻译时 m["zhMap"] 留空，网页端回退到 zh·file 显示
+        elif not location:
             m["zhMap"] = base
         elif re.search(r"[\u3400-\u9fff]", base):
             m["zhMap"] = f"{base}·{location}"
         else:
             m["zhMap"] = location
+        # 英文/德文显示名组装规则与中文一致：有地区名则"地区 · 地点"，否则只用地点；
+        # 德文文件名大多自带地区名（如 "Kliffheim (Wald)"），与地区名重复时不再加前缀
+        locationEn = translationsEn.get(m["file"])
+        locationDe = re.sub(r"^\d+-", "", m["file"])
+        baseEn = regionEn.get(m["region"], "")
+        baseDe = regionDe.get(m["region"], "")
+        if baseEn and locationEn and locationEn.lower().startswith(baseEn.lower()):
+            baseEn = ""
+        if baseDe and locationDe.lower().startswith(baseDe.lower()):
+            baseDe = ""
+        if locationEn is None:
+            m["enMap"] = None
+        elif not locationEn:
+            m["enMap"] = baseEn or None
+        elif baseEn:
+            m["enMap"] = f"{baseEn} · {locationEn}"
+        else:
+            m["enMap"] = locationEn
+        if not locationDe:
+            m["deMap"] = baseDe or None
+        elif baseDe:
+            m["deMap"] = f"{baseDe} · {locationDe}"
+        else:
+            m["deMap"] = locationDe
     if missing:
         print(f"  没有翻译的地图名 {missing} 个（将显示德文）")
     summary = {
         "maps": [{k: v for k, v in m.items() if k != "data"} for m in maps],
-        "regions": [{"id": r["id"], "zh": r["zh"], "maps": [m["id"] for m in r["maps"]]} for r in regions.values()],        # 全局传送边：[来源地图, 目标地图, 目标 x, 目标 y]
+        "regions": [{"id": r["id"], "zh": r["zh"], "en": r["en"], "de": r["de"], "maps": [m["id"] for m in r["maps"]]} for r in regions.values()],        # 全局传送边：[来源地图, 目标地图, 目标 x, 目标 y]
         "links": [[m["id"], t["to"], t["tx"], t["ty"]] for m in maps for t in m["data"]["teleports"] if t["to"]],
     }
     mapsDir = os.path.join(DATA_DIR, "maps")
@@ -2314,6 +2489,7 @@ def main():
     for m in maps:
         writeJs(os.path.join(DATA_DIR, m["f"]), "__edMap", m["data"])
     writeJs(os.path.join(DATA_DIR, "atlas.js"), "__edAtlas", atlas)
+    writeJs(os.path.join(DATA_DIR, "loc.js"), "__edLoc", extractor.loc)
     writeJs(os.path.join(DATA_DIR, "index.js"), "__edIndex", summary)
     print(f"完成：地图 {len(maps)}，图集 {len(atlas['sheets'])} 张，贴图 {len(atlas['sprites'])}（读取失败 {atlas['failed']}），统计 {dict(extractor.stats)}")
 

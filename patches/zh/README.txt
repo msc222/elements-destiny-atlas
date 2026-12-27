@@ -2,13 +2,16 @@
 
 内容：
 - installed.json               汉化补丁清单（40 个替换文件的路径与 SHA256）
-- files/                       40 个被替换的游戏文件（汉化后的 bundle/catalog/metadata），
-                               Steam 还原游戏后，这些是唯一的中文数据来源
+- files/                       40 个被替换的游戏文件（已于 2026-12-27 删除；
+                               中文文本已完整快照至 localization-patched.json，游戏目录
+                               当前就处于打补丁状态，中文数据直接可读）
 - localization-patched.json    打过补丁状态下全部本地化表快照（"en"槽=中文，"de"槽=德文）
 
 用途：
-提取器（tools/extract.py）将在 v1.06 中支持三语数据提取，
-中文数据将从本备份的 files/ 中读取（不再依赖游戏处于打补丁状态）。
+extract.py（v1.06 起）的三语提取：
+- 中文（zh）：当前游戏文件里汉化后的 en 表（即本目录快照的同一数据源）
+- 英文（en）：.elements-destiny-zh\backup\ 里被替换前的原版 en 表
+- 德文（de）：原版 de 表（汉化未改动）
 
-注意：files/ 共 127.7MB，已加入 .gitignore，不会推送到公开仓库（汉化文本版权
-归 B 站 @aaaewawea）。请勿删除本目录，三语功能依赖它。
+注意：localization-patched.json 已入库；汉化文本版权归 B 站 @aaaewawea。
+如游戏目录里的 .elements-destiny-zh\backup\ 被删除，英文数据源就没了，请勿删除。

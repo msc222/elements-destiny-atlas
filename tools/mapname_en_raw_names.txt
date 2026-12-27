@@ -1,0 +1,572 @@
+01-Ariessa
+01-Bindungspfad (Main)
+01-Burg Ghaskaruh (außen, Eingang)
+01-Casangebirge
+01-Drachenfels
+01-Endlostiefen
+01-Frostiger Pfad (Eingang)
+01-Heiligtum Animos'
+01-Heiligtum Corparias
+01-Jetikko
+01-Kadrakos
+01-Katakomben von Kliffheim
+01-Katakomben von Lourant
+01-Katakomben von Ondor
+01-Katakomben von Yangalev
+01-Kerkergewölbe (Eingang)
+01-Klarfälle (Eingang)
+01-Kliffheim (Hauptgebiet)
+01-Kliffheim-Past (Hauptgebiet)
+01-Krypta der Zeit (Aussengebiet)
+01-Küste von Lourant
+01-Lapiswüste
+01-Licht der Göttin
+01-Lourant (Eingang)
+01-Matildas Tränen (Hauptgebiet)
+01-Militärbasis Kadrakos (außen, Eingang)
+01-Neu Vehgiregheio
+01-Ondor (Hauptgebiet)
+01-Plateau der Könige
+01-Riff des Nebels (Hauptgebiet)
+01-Schiff Ginevra
+01-Schleiersumpf
+01-Schloss Lourant
+01-Steves Körper (Speiseröhre)
+01-Sylveran
+01-Tirafea (Lunebris)
+01-Tirafea (Solitas)
+01-Vaskora
+01-Verlassener Hafen
+01-Wald der Findung (Eingang)
+01-Yangalev (Hauptgebiet)
+02-Ariessa (Hafen)
+02-Bindungspfad (Vaskora)
+02-Burg Ghaskaruh (Eingang)
+02-Casangebirge 2
+02-Drachenfels 2
+02-Endlostiefen 2
+02-Familie Andersen (EG)
+02-Familie Lumila (EG)
+02-Familie Michelakis
+02-Frostiger Pfad (Flur)
+02-Heiligtum Animos' 2
+02-Heiligtum Corparias 2
+02-Katakomben von Kliffheim 2
+02-Katakomben von Lourant 2
+02-Katakomben von Ondor 2
+02-Katakomben von Yangalev 2
+02-Kerkergewölbe 2 (Trevors Quartier)
+02-Klarfälle (Hauptgebiet)
+02-Kliffheim (Wald)
+02-Kliffheim (bei Kathedrale)
+02-Kliffheim-Past (bei Kathedrale)
+02-Krypta der Zeit (Eingang)
+02-Küste von Lourant 2
+02-Lapiswüste (Höhle)
+02-Lourant (Zentrum)
+02-Matildas Tränen (Seitenweg)
+02-Militärbasis Kadrakos' (Eingang)
+02-Neu Vehgiregheio 2
+02-Ondor (hinter dem Haus)
+02-Plateau der Könige 2
+02-Riff des Nebels (Insel Anlegestelle)
+02-Schiff Ginevra (innen)
+02-Schloss Lourant (Hinterhof)
+02-Steves Körper 2 (Magen)
+02-Tirafea (Lunebris) 2
+02-Tirafea (Solitas) 2
+02-Vaskora (Ruinen)
+02-Verlassener Hafen 2
+02-Versteck (Krpyta der Zeit)
+02-Wald der Findung (Lichtung)
+02-Yangalev (Straße)
+02_2-Familie Lumila (OG)
+02_2-Familie Michelakis
+03-Bindungspfad (Süd)
+03-Burg Ghaskaruh (Eingang 2)
+03-Casangebirge 3 (See)
+03-Drachenfels 3
+03-Endlostiefen 3
+03-Familie Andersen (OG)
+03-Familie Basar (EG)
+03-Familie Costapoulos
+03-Familie Golderz (EG)
+03-Familie Moretti
+03-Familie Ostervoord
+03-Familie Tamahagane (EG)
+03-Heiligtum Animos' 3
+03-Heiligtum Corparias 3
+03-Katakomben von Kliffheim 3
+03-Katakomben von Lourant 3
+03-Katakomben von Ondor 3
+03-Katakomben von Yangalev 3
+03-Kerkergewölbe 3 (Hauptgebiet)
+03-Klarfälle (zum frostigen Pfad)
+03-Kliffheim (Waldweg)
+03-Kliffheim-Past (Kathedrale)
+03-Krypta der Zeit (Haupthalle)
+03-Küste von Lourant 3
+03-Lapiswüste (Höhle 2)
+03-Lourant (Marktplatz)
+03-Militärbasis Kadrakos' (Halle)
+03-Neu Vehgiregheio 3
+03-Plateau der Könige 3
+03-Riff des Nebels (Verlassene Hütte)
+03-Schiff Ginevra (innen 2)
+03-Schloss Lourant (Haupthalle)
+03-Steves Körper 3 (Magen)
+03-Tirafea (Lunebris-Haus 1-EG)
+03-Tirafea (Solitas) 3
+03-Trainingsstätte (Eingang)
+03-Vaskora (Hindernisparcour)
+03-Verlassener Hafen (Leeres Haus)
+03-Wald der Findung (Kreuzung)
+03_2-Familie Costapoulos1 Stock
+04-Bindungspfad (zu Sylveran)
+04-Burg Ghaskaruh (Keller)
+04-Casangebirge 4 (Erste Höhle)
+04-Drachenfels 4
+04-Endlostiefen 4
+04-Familie Basar (OG)
+04-Familie Byrne
+04-Familie Farina
+04-Familie Golderz (OG)
+04-Familie Jacobs
+04-Familie Larsson (EG)
+04-Familie Raptis
+04-Familie Tamahagane (UG)
+04-Hanlealeghusks Haus
+04-Heiligtum Animos' 4
+04-Heiligtum Corparias 4
+04-Katakomben von Kliffheim 4
+04-Katakomben von Lourant 4
+04-Katakomben von Ondor 4
+04-Katakomben von Yangalev 4
+04-Kerkergewölbe 4 (Lagerraum)
+04-Klarfälle (nach Ariessa)
+04-Kliffheim (Wald)
+04-Küste von Lourant 4
+04-Lapiswüste (Höhle 3)
+04-Licht der Göttin 4
+04-Lourant (Spielplatz)
+04-Militärbasis Kadrakos' (Kaserne)
+04-Naus Haus (EG)
+04-Plateau der Könige 4
+04-Riff des Nebels (Berg)
+04-Schiff Ginevra (innen 3)
+04-Schloss Lourant (Schlafplätze)
+04-Steves Körper 4 (Weg zur Lunge)
+04-Tirafea (Lunebris-Haus 1-OG)
+04-Trainingsstätte
+04-Verlassener Hafen (Leeres Gasthaus EG)
+04-Wald der Findung (Großer Baum)
+04_2-Familie Raptis
+04_2-Familie Tamahagane (OG)
+05-Bindungspfad (Sylveran)
+05-Burg Ghaskaruh (Keller 2)
+05-Casangebirge 5 (Hauptraum)
+05-Drachenfels 5
+05-Endlostiefen 5
+05-Familie Antoniou
+05-Familie Falkstein (EG)
+05-Familie Giuliani
+05-Familie Golderz (EG)
+05-Familie Järvinen (EG)
+05-Familie Larsson (OG)
+05-Familie Melek (EG)
+05-Familie Van de Meer
+05-Familie Walsh
+05-Gasthaus
+05-Heiligtum Animos' 5
+05-Heiligtum Corparias 5
+05-Katakomben von Kliffheim 5
+05-Katakomben von Lourant 5
+05-Katakomben von Ondor 5
+05-Katakomben von Yangalev 5
+05-Kerkergewölbe 5 (Zwischenraum)
+05-Klarfälle (zum Schleiersumpf)
+05-Küste von Lourant 5
+05-Lapiswüste (Höhle 4)
+05-Licht der Göttin 5
+05-Lourant (Bistro)
+05-Militärbasis Kadrakos' (Schlafraum)
+05-Naus Haus (OG)
+05-Plateau der Könige 5
+05-Riff des Nebels (Krater See)
+05-Schiff Ginevra (innen 4)
+05-Schloss Lourant (Flur West)
+05-Steves Körper 5 (Lunge)
+05-Tirafea (Lunebris-Haus 2-EG)
+05-Trainingsstätte 2
+05-Verlassener Hafen (Leeres Gasthaus OG)
+05-Wald der Findung (Links)
+05_2-Familie Antoniou
+05_2-Familie Järvinen (OG)
+06-Anmeldung & Reservierung
+06-Bindungspfad (Norden)
+06-Burg Ghaskaruh (Keller 3)
+06-Casangebirge 6
+06-Drachenfels 6
+06-Endlostiefen 6
+06-Familie Bergström (EG)
+06-Familie Golderz (OG)
+06-Familie Hessel
+06-Familie Korhonen (EG)
+06-Familie Melek (OG)
+06-Familie Mortensen (EG)
+06-Familie O'Fory (EG)
+06-Gemischtwarenladen
+06-Gemischtwarenladen (EG)
+06-Heiligtum Animos' 6
+06-Heiligtum Corparias 6
+06-Karens Traum
+06-Katakomben von Kliffheim 6
+06-Katakomben von Lourant 6
+06-Katakomben von Ondor 6
+06-Katakomben von Yangalev 6
+06-Kerkergewölbe 6 (Zellen)
+06-Klarfälle (Übergang)
+06-Küste von Lourant 6
+06-Lapiswüste (Höhle 5)
+06-Lourant (Kaserne)
+06-Militärbasis Kadrakos' (Waffenkammer)
+06-Plateau der Könige 6
+06-Riff des Nebels (Hütte)
+06-Schloss Lourant (Alex Zimmer)
+06-Steves Körper 6 (Lungenkammer)
+06-Tirafea (Lunebris-Haus 2-OG)
+06-Trainingsstätte 3
+06-Verlassener Hafen (Leeres Gasthaus UG)
+06-Verlies Corparias
+06-Wald der Findung (Kreuzung 2)
+06_2-Familie Korhonen (OG)
+07-Alte Kanalisation
+07-Bindungspfad (Osten)
+07-Burg Ghaskaruh (linker Außenturm)
+07-Casangebirge 7
+07-Drachenfels 7
+07-Endlostiefen 7
+07-Familie Bergström (OG)
+07-Familie Falkstein (EG)
+07-Familie Mortensen (OG)
+07-Familie Nieminen (EG)
+07-Familie O'Fory (OG)
+07-Familie Onur (EG)
+07-Gasthaus (EG)
+07-Gemischtwarenladen
+07-Gemischtwarenladen (OG)
+07-Heiligtum Animos' 7
+07-Heiligtum Corparias 7
+07-Katakomben von Kliffheim 7
+07-Katakomben von Lourant 7
+07-Katakomben von Ondor 7
+07-Katakomben von Yangalev 7
+07-Kerkergewölbe 7 (Wassergrube)
+07-Klarfälle (Höhle)
+07-Lagerhaus (EG)
+07-Lapiswüste (Höhle 6-1)
+07-Lourant (Siedlung 1)
+07-Militärbasis Kadrakos' (Drachenstall)
+07-Offizielle Prüfstelle
+07-Riff des Nebels (Höhle 1-1)
+07-Schloss Lourant (Karens Zimmer)
+07-Steves Körper 7 (Lungenkammer)
+07-Tirafea (Lunebris-Haus 3-EG)
+07-Trainingsstätte 4
+07-Verlies Corparias 2
+07-Wald der Findung (Feuerschalen)
+07_2-Familie Nieminen (OG)
+08-Alte Kanalisation 2
+08-Bindungspfad (Wesleys Pfad)
+08-Burg Ghaskaruh (linker Außenturm 2)
+08-Casangebirge 8 (Medizinzimmer)
+08-Drachenfels 8
+08-Endlostiefen 8
+08-Familie Falkstein (OG)
+08-Familie Forsberg (EG)
+08-Familie Onur (OG)
+08-Familie Thomsen (EG)
+08-Gasthaus (EG)
+08-Gasthaus (OG)
+08-Gemischtwarenladen
+08-Heiligtum Animos' 8
+08-Heiligtum Corparias 8
+08-Katakomben von Kliffheim 8
+08-Katakomben von Lourant 8
+08-Katakomben von Ondor 8
+08-Katakomben von Yangalev 8
+08-Kerkergewölbe 8 (Katakombeneingang)
+08-Lagerhaus (UG)
+08-Lapiswüste (Höhle 6-2)
+08-Lia Illusion 1
+08-Lourant (Siedlung 2)
+08-Mausoleum von Tirafea (Solitas)
+08-Militärbasis Kadrakos' (Treppenhaus)
+08-Plateau der Könige (Höhle)
+08-Riff des Nebels (Höhle 1-2)
+08-Schloss Lourant (Königszimmer)
+08-Steves Körper 8 (Weg zum Darm)
+08-Tirafea (Lunebris-Haus 3-OG)
+08-Trainingsstätte (Heiße Quelle)
+08-Verlies Corparias 3
+08-Villa der Gepanzerten
+08-Wald der Findung (Jahreszeiten)
+09-Alte Kanalisation 3
+09-Bindungspfad (Versteckter Stollen)
+09-Burg Ghaskaruh (linker Außenturm 3)
+09-Casangebirge 9 (Alborkhs Zimmer)
+09-Club für außergewöhnlich coole Typen (Eingang)
+09-Endlostiefen 9
+09-Erikas Albtraum
+09-Familie Brosch (EG)
+09-Familie Durmaz
+09-Familie Forsberg (OG)
+09-Familie Thomsen (OG)
+09-Gasthaus
+09-Gasthaus (EG)
+09-Gasthaus (OG)
+09-Heiligtum Animos' 9
+09-Heiligtum Corparias 9
+09-Katakomben von Kliffheim 9
+09-Katakomben von Lourant 9
+09-Katakomben von Ondor 9
+09-Katakomben von Yangalev 9
+09-Kerkergewölbe 9 (Malines Versteck)
+09-Lapiswüste (Höhle 7-1)
+09-Lia Illusion 2
+09-Lourant (Siedlung 3)
+09-Militärbasis Kadrakos' (UG, Versammlungsraum)
+09-Riff des Nebels (Höhle 2-1)
+09-Schloss Lourant (Festsaal)
+09-Steves Körper 9 (Darm)
+09-Stätte Corparias (Halle)
+09-Verlies Corparias 4
+09-Versteck (Krpyta der Zeit)
+09-Wald der Findung (Harleys Hütte)
+1-Lourant (vor 2463 Jahren)
+10-Alte Kanalisation 4
+10-Ariessa Kolosseum (Eingang)
+10-Burg Ghaskaruh (linker Außenturm 4)
+10-Casangebirge 10 (Weg zum Tal)
+10-Club für außergewöhnlich coole Typen (Hauptgebiet)
+10-Endlostiefen (Höhle)
+10-Familie Bertrand (EG)
+10-Familie Brosch (OG)
+10-Familie Lindqvist (EG)
+10-Gasthaus (OG)
+10-Heiligtum Animos' 10
+10-Heiligtum Corparias 10
+10-Katakomben von Lourant 10
+10-Katakomben von Ondor 10
+10-Katakomben von Yangalev 10
+10-Kerkergewölbe 10 (Schalterraum)
+10-Lagerhaus
+10-Lapiswüste (Höhle 7-2)
+10-Lourant (vor 2463 Jahren)
+10-Maline Illusion
+10-Mausoleum von Tirafea (Lunebris)
+10-Militärbasis Kadrakos' (UG, Flur)
+10-Ondor (Höhle 1)
+10-Riff des Nebels (Höhle 2-2)
+10-Schloss Lourant (Flur Ost)
+10-Steves Körper 10 (Weg zum Kopf)
+10-Stätte Corparias
+10-Tempel der Erde
+10-Unterschlupf des Alchemisten
+10-Verlies Corparias 5
+10-Wald der Findung (Übergang)
+11-Alte Kanalisation 5
+11-Ariessa Kolosseum (Flur)
+11-Burg Ghaskaruh (rechter Außenturm)
+11-Casangebirge 11 (Tal, unten)
+11-Endlostiefen (Höhle 2)
+11-Familie Bertrand (OG)
+11-Familie Brosch (UG)
+11-Familie Lindqvist (OG)
+11-Familie Sönmez (EG)
+11-Gemischtwarenladen
+11-Heiligtum Animos' 11 (Tarnoths Vorkammer)
+11-Heiligtum Corparias 11
+11-Jetikko (Questbereich)
+11-Karen Illusion
+11-Katakomben von Lourant 11
+11-Katakomben von Ondor 11
+11-Katakomben von Yangalev 11
+11-Kathedrale von Tirafea (Lunebris)
+11-Lapiswüste (Höhle 8-1)
+11-Militärbasis Kadrakos' (UG, Vorraum)
+11-Ondor (Höhle 2)
+11-Schloss Lourant (Kerker)
+11-Steves Körper 11 (Kopf)
+11-Tempel der Erde 2
+11-Versteck (Krpyta der Zeit)
+11-Wald der Findung (Tor)
+12-After Credits Scene
+12-Alte Kanalisation 6
+12-Ariessa Kolosseum (Schlafraum)
+12-Burg Ghaskaruh (rechter Außenturm 2)
+12-Casangebirge 12 (Tal, oben)
+12-Familie Brosch (UG) 2
+12-Familie Garcia (EG)
+12-Familie Pettersson (EG)
+12-Familie Sönmez (OG)
+12-Gasthaus
+12-Heiligtum Animos' 12
+12-Karens Geist
+12-Lapiswüste (Höhle 8-2)
+12-Militärbasis Kadrakos' (UG, Wallace Kammer)
+12-Molruns Rumpelkammer
+12-Schloss Lourant (Schalterraum)
+12-Steves Körper 12 (Kopf)
+12-Tempel der Erde 3
+12-Tempel des Donners
+12-Tempel des Feuers
+12-Tempel des Lichtes
+12-Wald der Findung (Barrieren)
+13-Ariessa Kolosseum (Versammlungsraum)
+13-Burg Ghaskaruh (rechter Außenturm 3)
+13-Casangebirge 13
+13-Familie Brosch (Höhle)
+13-Familie Garcia (OG)
+13-Familie Pettersson (OG)
+13-Gertrudes Haus
+13-Heiligtum Animos' 13
+13-Lapiswüste (Höhle 8-3)
+13-Militärbasis Kadrakos' (Weg zum Drachenfels)
+13-Schloss Lourant (Bibliothek)
+13-Steves Körper 13 (Weg zum Gehirn)
+13-Tempel des Donners 2
+13-Tempel des Feuers 2
+13-Tempel des Lichtes 2
+13-Titan der Erde
+13-Valeries Versteck (Eingang)
+13-Wald der Findung (Schachfiguren)
+13-Yangalev (Brunnen)
+14-Ariessa Kolosseum (Arena)
+14-Burg Ghaskaruh (rechter Außenturm 4)
+14-Casangebirge 14
+14-Familie Brosch (Höhle) 2
+14-Familie Lambert (EG)
+14-Gasthaus (EG)
+14-Heiligtum Animos' 14
+14-Lapiswüste (Höhle 9)
+14-Militärbasis Kadrakos' (außen, Drachenfels)
+14-Schloss Lourant (Vorratskammer)
+14-Steves Körper 14 (Gehirn)
+14-Tempel des Donners 3
+14-Tempel des Feuers 3
+14-Tempel des Lichtes 3
+14-Valeries Versteck (Flur)
+14-Versteck (Krpyta der Zeit)
+14-Wald der Findung (Höhle)
+14-Yasars Versteck (Eingang)
+15-Ariessa Kolosseum (zur kleinen Arena)
+15-Burg Ghaskaruh (Hauptbereich)
+15-Casangebirge 15
+15-Familie Grimm
+15-Familie Lambert (OG)
+15-Gasthaus (OG)
+15-Großer Baum (Eingang)
+15-Heiligtum Animos' 15 (Äther der Dunkelheit)
+15-Lapiswüste (Ausgang)
+15-Schloss Lourant (Schatzkammer)
+15-Steves Körper 15 (Enddarm)
+15-Titan des Donners
+15-Titan des Feuers
+15-Titan des Lichtes
+15-Valeries Versteck (Hauptraum)
+15-Yasars Versteck (Rätselraum 1)
+16-Animos_Hinterkammer_Bibliothek
+16-Ariessa Kolosseum (Kleine Arena)
+16-Burg Ghaskaruh (Hauptbereich 2)
+16-Casangebirge 16
+16-Familie Acker (EG)
+16-Familie Martinez (EG)
+16-Großer Baum (Schalter)
+16-Ruinen Vaskoras
+16-Schloss Lourant (Thronsaal)
+16-Steves Körper 16 (Anus)
+16-Valeries Versteck (Grube)
+16-Yasars Versteck (Flur 1)
+17-Ariessa Kolosseum (Flur zu Champs)
+17-Burg Ghaskaruh (Hauptbereich 3)
+17-Casangebirge 17
+17-Familie Acker (OG)
+17-Familie Martinez (OG)
+17-Harleys Hütte
+17-Ruinen Vaskoras 2
+17-Schloss Lourant (Weg zum Hinterhof)
+17-Valeries Versteck (Labor)
+17-Yasars Versteck (Rätselraum 2)
+18-Ariessa Kolosseum (Champkammer)
+18-Burg Ghaskaruh (Hauptbereich 4)
+18-Casangebirge 18 (Höhle mit Fred)
+18-Familie Käfer (EG)
+18-Familie Moreau (EG)
+18-Ruinen Vaskoras 3
+18-Schloss Lourant (Weg zu den Katakomben)
+18-Versteck (Krpyta der Zeit)
+18-Yasars Versteck (Flur 2)
+19-Burg Ghaskaruh (Hauptbereich 5)
+19-Casangebirge 19
+19-Familie Käfer (OG)
+19-Familie Moreau (OG)
+19-Ruinen Vaskoras 4
+19-Schloss Lourant (Versteckter Weg)
+19-Yasars Versteck (Labor)
+2-Lourant (vor 2463 Jahren)
+20-Burg Ghaskaruh (Hauptbereich 6)
+20-Casangebirge 20
+20-Familie Durand (EG)
+20-Familie Germann (EG)
+20-Ruinen Vaskoras 5
+20-Verlassenes Archiv
+20-Versteck (Krpyta der Zeit)
+21-Burg Ghaskaruh (Hauptbereich 7)
+21-Casangebirge 21
+21-Familie Durand (OG)
+21-Familie Germann (OG)
+21-Ruinen Vaskoras 6
+21-Verlassenes Archiv 2
+22-Burg Ghaskaruh (Hauptbereich 8)
+22-Casangebirge 22
+22-Gemischtwarenladen (EG)
+22-Leerstehendes Haus (EG)
+22-Ruinen Vaskoras 7
+22-Verlassenes Archiv 3
+23-Burg Ghaskaruh (Dach)
+23-Casangebirge 23
+23-Gemischtwarenladen (OG)
+23-Leerstehendes Haus (OG)
+23-Ruinen Vaskoras 8
+23-Verlassenes Archiv 4
+24-Casangebirge 24
+24-Gasthaus (EG)
+24-Gemischtwarenladen
+24-Verlassenes Archiv 5
+25-Casangebirge 25 (Spitze)
+25-Gasthaus (EG)
+25-Gasthaus (OG)
+26-Casangebirge 26 (Großer Baum)
+26-Gasthaus (OG)
+26-Kliffheim (Kathedrale)
+27-Casangebirge 27 (Ausgang)
+27-Haus zum Verkauf - Leer (EG)
+27-Kliffheim (Kathedrale) 2
+28-Haus zum Verkauf - Leer (OG)
+28-Kliffheim (Kathedrale) 3
+29-Haus zum Verkauf - Gekauft A (EG)
+29-Kliffheim (Kathedrale) 4
+3-Lourant (vor 2463 Jahren)
+30-Haus zum Verkauf - Gekauft A (OG)
+30-Karens Albtraum
+31-Haus zum Verkauf - Gekauft B (EG)
+32-Haus zum Verkauf - Gekauft B (OG)
+33-Haus zum Verkauf - Gekauft C (EG)
+34-Haus zum Verkauf - Gekauft C (OG)
+4-Lourant (vor 2463 Jahren)
+5-Lourant (vor 2463 Jahren)
+6-Lourant (vor 2463 Jahren)
+7-Lourant (vor 2463 Jahren)
+8-Lourant (vor 2463 Jahren)
+9-Lourant (vor 2463 Jahren)

@@ -266,6 +266,21 @@ input {
   padding: 5px 9px;
 }
 
+/* 语言切换下拉框，风格与导航按钮一致 */
+.langSelect {
+  padding: 5px 7px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel-2);
+  color: inherit;
+  cursor: pointer;
+  outline: none;
+}
+
+.langSelect:hover {
+  border-color: var(--accent);
+}
+
 #linksBar {
   display: flex;
   flex-wrap: wrap;
