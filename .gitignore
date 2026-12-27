@@ -6,3 +6,6 @@ tools/__pycache__/
 # 发布包与个人待办不入库（发布包每次全量重生成，体积大）
 *.zip
 todo.txt
+
+# 汉化补丁备份：payload（127MB 游戏文件）只留本地，不推送到公开仓库
+patches/zh/files/
